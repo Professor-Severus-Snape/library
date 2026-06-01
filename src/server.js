@@ -5,7 +5,7 @@ const startServer = async() => {
   try {
     app.listen(config.PORT, () =>
       console.log(
-        `The server is running on http://localhost:${config.PORT}/api`,
+        `The server is running on http://localhost:${config.PORT}`,
       ),
     );
   } catch (error) {

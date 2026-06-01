@@ -1,20 +1,17 @@
 import express from 'express';
-import booksRoutes from './booksRoutes.js';
-import userRoutes from './userRoutes.js';
+import actionsRoutes from './actions/index.js';
+import apiRoutes from './api/index.js';
+import viewRoutes from './view/index.js';
 
 const router = express.Router();
 
-// 1. GET -> http://localhost:3000/api
-router.get('/', (_req, res) => {
-  res.json({
-    message: "Сервер работает! Используй '/books' или '/user'",
-  });
-});
+// Action маршруты -> http://localhost:{PORT}/actions:
+router.use('/actions', actionsRoutes);
 
-// 2. GET, POST, PUT, DELETE -> http://localhost:3000/api/books, http://localhost:3000/api/books{id}
-router.use('/books', booksRoutes);
+// API маршруты -> http://localhost:{PORT}/api:
+router.use('/api', apiRoutes);
 
-// 3. POST -> http://localhost:3000/api/user/login
-router.use('/user', userRoutes);
+// View маршруты -> http://localhost:{PORT}:
+router.use('/', viewRoutes);
 
 export default router;
