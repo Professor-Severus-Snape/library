@@ -42,11 +42,12 @@ Backend-приложение «Библиотека», реализованно�
 - маршрутизация организована с использованием `express.Router()`
 - обработчики ошибок маршрутизации и централизованные обработчики распределены по соответствующим слоям приложения
 
-### Дополнительные особенности
+### Микросервисная архитектура и контейнеризация
 
-- использован современный синтаксис ES Modules (`import/export`) вместо CommonJS
-- контроллеры вынесены в отдельный слой для разделения бизнес-логики и маршрутизации
-- соблюдены принципы модульной организации проекта
+- приложение контейнеризировано с использованием Docker
+- для подсчёта просмотров книг реализован микросервис `counter`
+- данные счётчиков сохраняются между перезапусками контейнеров за счёт использования Redis и Docker volume
+- для разработки и production используются отдельные конфигурации Docker Compose
 
 ## Структура книги
 
@@ -97,20 +98,15 @@ Backend-приложение «Библиотека», реализованно�
 
 Также реализован отдельный роут для скачивания файла книги по её id.
 
-## Запуск
+## Запуск с использованием Docker
 
-Сервер запускается по адресу:
-
-```bash
-http://localhost:3000/
-```
-
-Команды для запуска:
-
-```bash
-1. npm install
-2. npm run start
-```
+- Образ основного приложения `library` опубликован [здесь](https://hub.docker.com/repository/docker/professorseverussnape/library/general).
+- Образ микросервиса `counter` опубликован [здесь](https://hub.docker.com/repository/docker/professorseverussnape/counter/general).
+- Интеграция `library`, `counter` и `Redis` реализована через файлы `docker-compose.dev.yml` и `docker-compose.prod.yml` в корне данного репозитория с возможностью одновременного запуска за счёт создания `project names` через `-p dev` и `-p prod`:
+   - Запуск в режиме development - `docker compose -f docker-compose.dev.yml -p dev up --build`.
+   - Завершение работы в режиме development - `docker compose -f docker-compose.dev.yml -p dev down`.
+   - Запуск в режиме production - `docker compose -f docker-compose.prod.yml -p prod up`.
+   - Завершение работы в режиме production - `docker compose -f docker-compose.prod.yml -p prod down`.
 
 ## Технологии
 
@@ -124,6 +120,9 @@ http://localhost:3000/
 - ES Modules — система модулей JavaScript (import/export)
 - ESLint — линтинг кода
 - Postman — тестирование REST API
+- Docker - контейнеризация приложения
+- Docker Compose - управление микросервисами
+- Redis - база данных
 
 ## Тестирование
 

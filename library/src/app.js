@@ -2,6 +2,7 @@ import express from 'express'; // подключение Express
 import expressLayouts from 'express-ejs-layouts'; // чтобы не делать импорт в каждом файле .ejs
 import { fileURLToPath } from 'node:url'; // преобразует URL файла в обычный путь файловой системы
 import path from 'node:path'; // работа с путями
+
 import routes from './routes/index.js'; // подключение роутов
 
 // Создание объекта приложения:
