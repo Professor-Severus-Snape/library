@@ -1,96 +1,49 @@
-import { v4 as uuid } from 'uuid';
+import mongoose from 'mongoose';
 
-export default class Book {
-  static EMPTY = 'нет данных';
+export const EMPTY = 'нет данных';
 
-  constructor({
-    id,
-    title = Book.EMPTY,
-    description = Book.EMPTY,
-    authors = Book.EMPTY,
-    favorite = Book.EMPTY,
-    fileCover = Book.EMPTY,
-    fileName = Book.EMPTY,
-    fileBook = Book.EMPTY, // имя! загруженного файла книги
-  } = {}) {
-    this.id = id ?? uuid();
-    this.title = title;
-    this.description = description;
-    this.authors = authors;
-    this.favorite = favorite;
-    this.fileCover = fileCover;
-    this.fileName = fileName;
-    this.fileBook = fileBook;
-  }
+const bookSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      default: EMPTY,
+    },
+    description: {
+      type: String,
+      default: EMPTY,
+    },
+    authors: {
+      type: String,
+      default: EMPTY,
+    },
+    favorite: {
+      type: String,
+      default: EMPTY,
+    },
+    fileCover: {
+      type: String,
+      default: EMPTY,
+    },
+    fileName: {
+      type: String,
+      default: EMPTY,
+    },
+    fileBook: {
+      type: String,
+      default: EMPTY,
+    },
+  },
+  // доп. настройки:
+  {
+    timestamps: true, // добавляет поля 'createdAt' и 'updatedAt' вида '2026-07-11T10:00:00'
+    toObject: { virtuals: true }, // метод .toObject() для Mongoose Document добавит вирт. поле 'id'
+    toJSON: { virtuals: true }, // JSON.stringify() и res.json() добавят виртуальное поле 'id'
+  },
+);
 
-  // приватное хранилище книг - сразу добавляем mock-данные:
-  static #books = Array.from(
-    { length: 5 },
-    (_, i) =>
-      new Book({
-        id: `${i + 1}`, // чтобы проверить сохранение данных при рестарте приложения
-        title: `Книга #${i + 1}`,
-        description:
-          'Lorem ipsum dolor sit amet consectetur adipisicing elit. ' +
-          'Delectus modi similique eum reiciendis eaque! Aut, debitis? ' +
-          'Vel vero fugit impedit nobis incidunt, facilis minus, voluptas ullam illo quod totam.',
-        authors: `автор #${i + 1}`,
-        favorite: `закладка #${i + 1}`,
-        fileCover: `обложка #${i + 1}`,
-        fileName: `имя файла #${i + 1}`,
-        fileBook: 'test.pdf',
-      }),
-  );
+export default mongoose.model('Book', bookSchema);
 
-  static getAllBooks() {
-    return [...this.#books]; // возвращаем копию! массива (в целях безопасности)
-  }
-
-  static getBookById(id) {
-    return this.#books.find((book) => book.id === id);
-  }
-
-  static addBook(book) {
-    this.#books.push(book);
-  }
-
-  static removeBookById(id) {
-    const idx = this.#books.findIndex((book) => book.id === id);
-
-    if (idx !== -1) {
-      this.#books.splice(idx, 1);
-      return true;
-    }
-
-    return false;
-  }
-
-  static updateBook(id, newData) {
-    const bookToUpdate = this.getBookById(id);
-    if (!bookToUpdate) return null;
-
-    const bookProperties = [
-      'title',
-      'description',
-      'authors',
-      'favorite',
-      'fileCover',
-      'fileName',
-      'fileBook',
-    ];
-
-    // обновляем только существующие поля:
-    bookProperties.forEach((property) => {
-      if (property in newData) {
-        const newValue = newData[property].trim();
-
-        bookToUpdate[property] =
-          property === 'title'
-            ? newValue || bookToUpdate.title
-            : newValue || Book.EMPTY;
-      }
-    });
-
-    return bookToUpdate;
-  }
-}
+// _id: ObjectId("6a52502158a42f9d7b6f0dbc") - стандартное поле
+//  id: "6a52502158a42f9d7b6f0dbc"           - виртуальное (вычисляемое) поле

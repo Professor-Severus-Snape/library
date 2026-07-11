@@ -7,8 +7,9 @@ services:
     image: professorseverussnape/library # готовый образ с тегом :latest из реестра hub.docker.com
     depends_on:
       - counter # зависимость от сервиса-счётчика
+    env_file:
+      - ./library/.env # переменные - DB, PORT, MICROSERVICE_URL (замена)
     environment:
-      PORT: 3000 # переменная окружения "PORT" -> сервис запустится на порту 3000
       PUBLIC_PORT: 3100  # публичный порт для Docker (для лога в консоли)
       MICROSERVICE_URL: http://counter:4000 # переменная окружения -> вместо http://localhost:4000
     ports:

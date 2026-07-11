@@ -9,9 +9,9 @@ services:
       dockerfile: docker/Dockerfile.dev # нестандартное имя для Dockerfile
     depends_on:
       - counter # зависимость от сервиса-счётчика
+    env_file:
+      - ./library/.env # переменные - DB, PORT, MICROSERVICE_URL (замена)
     environment:
-      PORT: 3000 # переменная окружения "PORT" -> сервис запустится на порту 3000
-      PUBLIC_PORT: 3000 # публичный порт для Docker (для лога в консоли)
       MICROSERVICE_URL: http://counter:4000 # переменная окружения -> вместо http://localhost:4000
     ports:
       - 3000:3000 # прокидываем порт для связи хоста с контейнером

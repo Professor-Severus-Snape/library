@@ -1,8 +1,8 @@
-import { sendSuccess } from '../../../utils/response.js';
+import { sendError, sendSuccess } from '../../../utils/response.js';
 import Book from '../../../models/Book.js';
 
 // бизнес-логика - добавление новой книги в массив:
-export const addNewBook = (req, res, next) => {
+export const addNewBook = async(req, res, next) => {
   const { title, description, authors, favorite, fileCover, fileName } =
     req.body;
 
@@ -14,16 +14,19 @@ export const addNewBook = (req, res, next) => {
     return;
   }
 
-  const newBook = new Book({
-    title,
-    description,
-    authors,
-    favorite,
-    fileCover,
-    fileName,
-    fileBook: req.file.filename, // имя загруженного файла
-  });
+  try {
+    const newBook = await Book.create({
+      title,
+      description,
+      authors,
+      favorite,
+      fileCover,
+      fileName,
+      fileBook: req.file.filename, // имя загруженного файла
+    });
 
-  Book.addBook(newBook);
-  sendSuccess(res, 201, newBook); // 201 - Created
+    sendSuccess(res, 201, newBook);
+  } catch {
+    sendError(res, 500, 'Не удалось сохранить книгу - проблема с MongoDB');
+  }
 };

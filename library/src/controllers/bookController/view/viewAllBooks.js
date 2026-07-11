@@ -4,7 +4,18 @@ import Book from '../../../models/Book.js';
 const { MICROSERVICE_URL } = config;
 
 export const renderAllBooks = async(_req, res) => {
-  const books = Book.getAllBooks();
+  let books;
+
+  try {
+    books = await Book.find();
+  } catch {
+    res.status(500);
+    res.render('books/404', {
+      layout: false, // отключаем дефолтный layout для ошибок
+      message: 'Не удалось получить книги - проблема с MongoDB',
+    });
+    return;
+  }
 
   // получаем количество просмотров каждой книги, если ошибка - вернём 0 просмотров:
   const booksWithViews = await Promise.all(
@@ -18,13 +29,10 @@ export const renderAllBooks = async(_req, res) => {
 
         const data = await response.json();
         const views = data.views ?? 0;
-        return { ...book, views };
+        return { ...book.toObject(), views };
       } catch (err) {
-        console.error(
-          `Ошибка получения количества просмотров книги с id=${book.id}:`,
-          err,
-        );
-        return { ...book, views: 0 };
+        console.error(`Ошибка получения количества просмотров книги с id=${book.id}:`, err);
+        return { ...book.toObject(), views: 0 };
       }
     }),
   );

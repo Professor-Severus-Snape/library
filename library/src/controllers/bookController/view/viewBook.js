@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import config from '../../../config/index.js';
 import Book from '../../../models/Book.js';
 
@@ -7,12 +8,33 @@ export const renderBookById = async(req, res) => {
   const { id } = req.params;
   const { increment } = req.query;
 
-  const book = Book.getBookById(id);
+  // Если юзер введёт некорректный id в адресной строке:
+  if (!mongoose.isValidObjectId(id)) {
+    res.status(404);
+    res.render('books/404', {
+      layout: false, // отключаем дефолтный layout для ошибок
+      message: 'Книга для просмотра не найдена - некорректный id',
+    });
+    return;
+  }
+
+  let book;
+
+  try {
+    book = await Book.findById(id);
+  } catch {
+    res.status(500);
+    res.render('books/404', {
+      layout: false, // отключаем дефолтный layout для ошибок
+      message: 'Не удалось получить книгу - проблема с MongoDB',
+    });
+    return;
+  }
 
   if (!book) {
     res.status(404);
     res.render('books/404', {
-      layout: false,
+      layout: false, // отключаем дефолтный layout для ошибок
       message: 'Книга для просмотра не найдена',
     });
     return;

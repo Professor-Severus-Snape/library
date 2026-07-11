@@ -1,10 +1,26 @@
 import path from 'node:path';
 import fsPromises from 'node:fs/promises';
+import mongoose from 'mongoose';
 import Book from '../../../models/Book.js';
+import { sendError } from '../../../utils/response.js';
 
 export const downloadBookById = async(req, res, next) => {
   const { id } = req.params;
-  const book = Book.getBookById(id);
+
+  // Если ввести некорректный id в запросе:
+  if (!mongoose.isValidObjectId(id)) {
+    sendError(res, 404, 'Книга для скачивания не найдена - некорректный id');
+    return;
+  }
+
+  let book;
+
+  try {
+    book = await Book.findById(id);
+  } catch {
+    sendError(res, 500, 'Не удалось получить книгу - проблема с MongoDB');
+    return;
+  }
 
   if (!book) {
     const error = new Error('Code: 404. Книга для скачивания не найдена');
