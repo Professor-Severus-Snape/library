@@ -1,6 +1,6 @@
 {
   "name": "library",
-  "version": "5.0.0",
+  "version": "5.1.0",
   "main": "index.js",
   "type": "module",
   "author": "professor-severus-snape",
@@ -21,7 +21,8 @@
     "express": "^5.2.1",
     "express-ejs-layouts": "^2.5.1",
     "mongoose": "^9.7.4",
-    "multer": "^2.2.0"
+    "multer": "^2.2.0",
+    "uuid": "^14.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
